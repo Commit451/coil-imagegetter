@@ -1,5 +1,5 @@
 # coil-imagegetter
-Loads images for Html rendering in Android using [Coil](https://coil-kt.github.io/coil/)
+Loads images for Html rendering in Android using [Coil3](https://coil-kt.github.io/coil/)
 
 [![](https://jitpack.io/v/Commit451/coil-imagegetter.svg)](https://jitpack.io/#Commit451/coil-imagegetter)
 
