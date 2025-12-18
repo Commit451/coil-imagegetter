@@ -1,28 +1,24 @@
 package com.commit451.coilimagegetter.sample
 
-import android.os.Build
 import android.os.Bundle
-import android.text.Html
 import android.text.Spanned
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.text.parseAsHtml
+import androidx.lifecycle.lifecycleScope
 import com.commit451.coilimagegetter.CoilImageGetter
 import com.commit451.coilimagegetter.sample.databinding.ActivityMainBinding
-import kotlinx.coroutines.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.coroutines.executeAsync
 import org.commonmark.parser.Parser
 import org.commonmark.renderer.html.HtmlRenderer
-import ru.gildor.coroutines.okhttp.await
-import kotlin.coroutines.CoroutineContext
 
-class MainActivity : AppCompatActivity(), CoroutineScope {
+class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
-
-    private lateinit var job: Job
-
-    override val coroutineContext: CoroutineContext
-        get() = job + Dispatchers.Main
 
     private val client = OkHttpClient.Builder()
         .build()
@@ -35,27 +31,21 @@ class MainActivity : AppCompatActivity(), CoroutineScope {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        job = Job()
 
-        launch {
-            val deferred = async(Dispatchers.Default) {
+        lifecycleScope.launch {
+            val deferred = async(Dispatchers.IO) {
                 loadReadmeAsSpanned()
             }
             binding.textView.text = deferred.await()
         }
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        job.cancel()
-    }
-
     private suspend fun loadReadmeAsHtml(): String {
         val request = Request.Builder()
             .url("https://raw.githubusercontent.com/Jawnnypoo/open-meh/master/README.md")
             .build()
-        val result = client.newCall(request).await()
-        val markdown = result.body?.string()
+        val result = client.newCall(request).executeAsync()
+        val markdown = result.body.string()
 
         val document = parser.parse(markdown)
         return renderer.render(document)
@@ -73,21 +63,7 @@ class MainActivity : AppCompatActivity(), CoroutineScope {
                 }
             }
         )
-        return html.formatAsHtml(getter)
-    }
 
-    /**
-     * Assures HTML is formatted the same way pre and post Android N
-     */
-    @Suppress("DEPRECATION")
-    fun String.formatAsHtml(
-        imageGetter: Html.ImageGetter? = null,
-        tagHandler: Html.TagHandler? = null
-    ): Spanned {
-        return if (Build.VERSION.SDK_INT >= 24) {
-            Html.fromHtml(this, Html.FROM_HTML_MODE_LEGACY, imageGetter, tagHandler)
-        } else {
-            Html.fromHtml(this, imageGetter, tagHandler)
-        }
+        return html.parseAsHtml(imageGetter = getter, tagHandler = null)
     }
 }
