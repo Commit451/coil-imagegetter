@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = 'coil-imagegetter'
-include ':app', ':coilimagegetter'
+rootProject.name = "coil-imagegetter"
+include(":app", ":coilimagegetter")
