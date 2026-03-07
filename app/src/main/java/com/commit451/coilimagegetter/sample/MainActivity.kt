@@ -7,12 +7,16 @@ import android.text.Spanned
 import androidx.appcompat.app.AppCompatActivity
 import com.commit451.coilimagegetter.CoilImageGetter
 import com.commit451.coilimagegetter.sample.databinding.ActivityMainBinding
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.commonmark.parser.Parser
 import org.commonmark.renderer.html.HtmlRenderer
-import ru.gildor.coroutines.okhttp.await
 import kotlin.coroutines.CoroutineContext
 
 class MainActivity : AppCompatActivity(), CoroutineScope {
@@ -54,8 +58,11 @@ class MainActivity : AppCompatActivity(), CoroutineScope {
         val request = Request.Builder()
             .url("https://raw.githubusercontent.com/Jawnnypoo/open-meh/master/README.md")
             .build()
-        val result = client.newCall(request).await()
-        val markdown = result.body?.string()
+        val markdown = withContext(Dispatchers.IO) {
+            client.newCall(request).execute().use { response ->
+                response.body?.string()
+            }
+        } ?: ""
 
         val document = parser.parse(markdown)
         return renderer.render(document)
