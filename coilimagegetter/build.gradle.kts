@@ -36,7 +36,10 @@ android {
 }
 
 dependencies {
-    api("io.coil-kt:coil:2.7.0")
+    val coilVersion = "3.4.0"
+
+    api("io.coil-kt.coil3:coil:$coilVersion")
+    api("io.coil-kt.coil3:coil-network-okhttp:$coilVersion")
 }
 
 mavenPublishing {
