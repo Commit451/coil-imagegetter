@@ -1,24 +1,17 @@
 # coil-imagegetter
+
 Loads images for Html rendering in Android using [Coil](https://coil-kt.github.io/coil/)
 
-[![](https://jitpack.io/v/Commit451/coil-imagegetter.svg)](https://jitpack.io/#Commit451/coil-imagegetter)
+[![Build](https://github.com/Commit451/coil-imagegetter/actions/workflows/ci.yml/badge.svg)](https://github.com/Commit451/coil-imagegetter/actions/workflows/ci.yml)
+[![Maven Central](https://img.shields.io/maven-central/v/com.commit451/coilimagegetter.svg?label=Maven%20Central)](https://central.sonatype.com/artifact/com.commit451/coilimagegetter)
 
 ## Dependency
-Add this in your root `build.gradle` file (**not** your module `build.gradle` file):
 
-```gradle
-allprojects {
-	repositories {
-		...
-		maven { url "https://jitpack.io" }
-	}
-}
-```
+Add `mavenCentral()` to your dependency repositories, then use the latest published version:
 
-Then, add the library to your project `build.gradle`
-```gradle
+```kotlin
 dependencies {
-    implementation("com.github.Commit451:CoilImageGetter:latest.version.here")
+    implementation("com.commit451:coilimagegetter:3.0.1")
 }
 ```
 
